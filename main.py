@@ -13,10 +13,23 @@ console = Console()
 
 @app.command()
 def scan(
-    directory: str = typer.Argument(..., help="Path to the directory to scan"),
+    directory: str = typer.Argument(None, help="Path to the directory to scan. Leave blank for interactive prompt."),
     dry_run: bool = typer.Option(True, "--dry-run/--execute", help="If True, only logs instead of moving files.")
 ):
     """Scan a directory for explicit images and videos."""
+    if directory is None:
+        from rich.prompt import Prompt
+        console.print("\n[bold cyan]Interactive Scan Mode[/bold cyan]")
+        console.print("This tool will recursively scan a folder for images and videos.")
+        directory = Prompt.ask("📁 [bold yellow]Enter the directory path to scan (e.g., /Users/sxmm/Downloads)[/bold yellow]")
+        
+        if not directory:
+            console.print("[red]Operation cancelled.[/red]")
+            return
+            
+        dry_run_input = Prompt.ask("🛡️  [bold yellow]Enable Dry-Run (safe mode)?[/bold yellow] [y/n]", default="y")
+        dry_run = dry_run_input.lower().startswith('y')
+        
     path = Path(directory).resolve()
     if not path.is_dir():
         console.print(f"[bold red]Error:[/bold red] '{directory}' is not a valid directory.")
@@ -70,8 +83,15 @@ def history():
     console.print("\n[dim]To restore a file: ./run.sh restore <id>[/dim]")
 
 @app.command()
-def restore(file_id: str = typer.Argument(..., help="The ID (or first 8 chars) of the file to restore")):
+def restore(file_id: str = typer.Argument(None, help="The ID (or first 8 chars) of the file to restore")):
     """Restore a file from the vault back to its original location."""
+    if file_id is None:
+        history()
+        from rich.prompt import Prompt
+        console.print("")
+        file_id = Prompt.ask("↩️  [bold yellow]Enter the ID of the file to restore[/bold yellow]")
+        if not file_id:
+            return
     if not config.DB_FILE.exists():
         console.print("[yellow]Vault database is empty.[/yellow]")
         return
@@ -126,6 +146,41 @@ def vault():
     """Prints the actual directory where files are vaulted on the PC."""
     console.print(f"[bold red]Your offline Vault is stored at:[/bold red] {config.VAULT_DIR}")
 
+@app.command("guide")
+def guide():
+    """Displays a rich, interactive help guide explaining features."""
+    from rich.panel import Panel
+    from rich.markdown import Markdown
+    
+    guide_text = """
+# 🛡️ NSFW Content Isolator Guide
 
+Welcome to the **NSFW Content Isolator**. This is a privacy-first, offline Computer Vision tool designed to protect your PC.
+It uses advanced mathematical heuristics (OpenCV Skin-tone ratios and Haar Cascade Face Detection) to locate explicit imagery and video frames.
+
+## ✨ Core Features
+
+1. **Scan (Interactive & CLI):** Detects explicit media without downloading heavy AI models.
+2. **Video Support:** Intelligently extracts keyframes from videos to catch explicit motion media.
+3. **Secure Vault:** Physically relocates flagged files to a safe, hidden `Vault` directory.
+4. **History & Restore:** Keeps a persistent SQLite record so you can view past scans and instantly restore false positives.
+5. **Dry-Run Mode:** Safely test the scanner without modifying or moving any files.
+
+## 💻 How to Use
+
+- **Interactive Mode:** Just type `./run.sh scan` and hit Enter! The software will ask you for paths and options.
+- **View History:** Type `./run.sh history` to see the vault database and IDs.
+- **Restore a File:** Type `./run.sh restore` to interactively pick a file to revert.
+- **Command Line Power-user:** `./run.sh scan /path/to/folder --execute`
+    """
+    console.print(Panel(Markdown(guide_text), title="[bold cyan]Software User Manual[/bold cyan]", border_style="cyan"))
+
+@app.callback(invoke_without_command=True)
+def main_callback(ctx: typer.Context):
+    """NSFW Content Isolator: Scan for explicit media safely and securely."""
+    if ctx.invoked_subcommand is None:
+        console.print("\n[bold cyan]🛡️  Welcome to NSFW Content Isolator 🛡️[/bold cyan]")
+        console.print("[dim]Type [bold white]./run.sh --help[/bold white] to see commands, or [bold white]./run.sh guide[/bold white] for the user manual.[/dim]\n")
+        console.print("To start an interactive scan immediately, run: [bold green]./run.sh scan[/bold green]\n")
 if __name__ == "__main__":
     app()
