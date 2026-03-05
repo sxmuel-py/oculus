@@ -11,8 +11,9 @@ APP_DIR.mkdir(parents=True, exist_ok=True)
 VAULT_DIR.mkdir(parents=True, exist_ok=True)
 LOGS_DIR.mkdir(parents=True, exist_ok=True)
 
-# Image classification configuration
-CONFIDENCE_THRESHOLD = 0.85  # Confidence required to classify as NSFW
+# Heuristic classification configuration
+# Represents the required ratio of skin-pixels to total-pixels (or face-pixels) to flag as explicit
+CONFIDENCE_THRESHOLD = 0.30  # 30% skin without a proportional face = flag
 DRY_RUN = True  # If true, only logs matches without moving them
 
 # Supported image extensions

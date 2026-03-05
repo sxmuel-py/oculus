@@ -14,11 +14,11 @@
 
 Need to clean up a shared computer, audit a hard drive, or protect family devices? Most "NSFW Scanners" require uploading files to a cloud server API, violating your privacy and costing money.
 
-**NSFW Isolator** runs a lightweight Convolutional Neural Network (ViT) entirely _locally_ on your CPU. It scans directories, extracts video frames mathematically, and securely moves flagged `.jpg`s and `.mp4`s into a hidden, password-protectable Vault. No cloud. No telemetry.
+**NSFW Isolator** is a pure computer-vision engine running entirely _locally_ on your CPU. It uses advanced mathematical heuristics (skin-tone pixel ratios and Haar Cascade Face Detection) to locate explicit imagery and video frames, securely moving flagged files into a hidden, password-protectable Vault. No heavy neural network downloads, no cloud, no telemetry.
 
 ### ✨ Features
 
-- 🔒 **100% Offline AI:** Uses the `Falconsai/nsfw_image_detection` model via HuggingFace `transformers`. Everything runs locally on your machine.
+- 🔒 **100% Offline & Fast:** Uses pure `OpenCV` mathematics instead of downloading gigabytes of AI models. It runs instantly on any machine.
 - 🎞️ **Video Support:** It doesn't just scan images—it uses OpenCV to extract intelligent keyframes from videos to catch explicit motion media.
 - 🗄️ **Secure Isolation Engine:** Flagged files aren't just logged; they are physically moved to a safe `Vault` directory.
 - 🛟 **SQLite Rollback Database:** Keeps a persistent record of every file's original location so false-positives can be restored easily.
@@ -38,8 +38,8 @@ cd nsfw-isolator
 python3 -m venv venv
 source venv/bin/activate
 
-# Install heavy ML dependencies
-pip install typer rich pillow transformers torch torchvision opencv-python
+# Install OpenCV and CLI dependencies
+pip install typer rich pillow opencv-python numpy
 ```
 
 <br />
@@ -89,8 +89,8 @@ Print the physical path to your quarantined files.
 This tool demonstrates an advanced understanding of Data Pipelines and Computer Vision:
 
 1. **The Scanner Pipeline:** Recursively traverses file trees separating image and video extensions.
-2. **The Vision Transformer:** Resizes images to `224x224` tensors and passes them through a pre-trained Vision Transformer model fine-tuned on explicit imagery.
-3. **The Video Extractor:** Drops a video into `OpenCV`, calculates the FPS metadata, and extracts 1 frame every 3 seconds to optimize ML inference time without missing explicit scenes.
+2. **The Heuristic Engine:** Converts images into the `YCrCb` color space to construct a binary mask of human skin tones. It computes the total skin area ratio against `Haar Cascade` facial detection areas. High skin presence with no face implies explicit geometry.
+3. **The Video Extractor:** Drops a video into `OpenCV`, calculates the FPS metadata, and extracts 1 frame every 3 seconds to optimize CV inference time without missing explicit scenes.
 
 <br />
 
