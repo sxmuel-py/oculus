@@ -8,7 +8,7 @@ import config
 from quarantine import init_db
 from scanner import scan_directory
 
-app = typer.Typer(help="NSFW Content Isolator: Scan for explicit media safely and securely.")
+app = typer.Typer(help="Oculus: Scan and isolate explicit media safely and securely.")
 console = Console()
 
 @app.command()
@@ -41,7 +41,7 @@ def scan(
     # Ensure database exists
     init_db()
     
-    console.print(f"[bold]Starting NSFW Scanner:[/bold]")
+    console.print(f"[bold]Starting Oculus Scanner:[/bold]")
     console.print(f"[dim]Dry Run:[dim] {'Enabled (Safe)' if dry_run else 'Disabled (DANGER: Moving files)'}")
     
     scan_directory(path)
@@ -153,9 +153,9 @@ def guide():
     from rich.markdown import Markdown
     
     guide_text = """
-# 🛡️ NSFW Content Isolator Guide
+# 👁️ Oculus Guide
 
-Welcome to the **NSFW Content Isolator**. This is a privacy-first, offline Computer Vision tool designed to protect your PC.
+Welcome to **Oculus**, a privacy-first, offline Computer Vision tool designed to protect your PC.
 It uses advanced mathematical heuristics (OpenCV Skin-tone ratios and Haar Cascade Face Detection) to locate explicit imagery and video frames.
 
 ## ✨ Core Features
@@ -173,13 +173,13 @@ It uses advanced mathematical heuristics (OpenCV Skin-tone ratios and Haar Casca
 - **Restore a File:** Type `./run.sh restore` to interactively pick a file to revert.
 - **Command Line Power-user:** `./run.sh scan /path/to/folder --execute`
     """
-    console.print(Panel(Markdown(guide_text), title="[bold cyan]Software User Manual[/bold cyan]", border_style="cyan"))
+    console.print(Panel(Markdown(guide_text), title="[bold cyan]Oculus User Manual[/bold cyan]", border_style="cyan"))
 
 @app.callback(invoke_without_command=True)
 def main_callback(ctx: typer.Context):
-    """NSFW Content Isolator: Scan for explicit media safely and securely."""
+    """Oculus: Scan and isolate explicit media safely and securely."""
     if ctx.invoked_subcommand is None:
-        console.print("\n[bold cyan]🛡️  Welcome to NSFW Content Isolator 🛡️[/bold cyan]")
+        console.print("\n[bold cyan]👁️  Welcome to Oculus 👁️[/bold cyan]")
         console.print("[dim]Type [bold white]./run.sh --help[/bold white] to see commands, or [bold white]./run.sh guide[/bold white] for the user manual.[/dim]\n")
         console.print("To start an interactive scan immediately, run: [bold green]./run.sh scan[/bold green]\n")
 if __name__ == "__main__":

@@ -1,5 +1,5 @@
 <div align="center">
-  # 🛡️ NSFW Content Isolator
+  # 👁️ Oculus
   
   **A privacy-first, offline Computer Vision tool that scans your PC for explicit images and videos and safely vaults them.**
 
@@ -14,7 +14,7 @@
 
 Need to clean up a shared computer, audit a hard drive, or protect family devices? Most "NSFW Scanners" require uploading files to a cloud server API, violating your privacy and costing money.
 
-**NSFW Isolator** is a pure computer-vision engine running entirely _locally_ on your CPU. It uses advanced mathematical heuristics (skin-tone pixel ratios and Haar Cascade Face Detection) to locate explicit imagery and video frames, securely moving flagged files into a hidden, password-protectable Vault. No heavy neural network downloads, no cloud, no telemetry.
+**Oculus** is a pure computer-vision engine running entirely _locally_ on your CPU. It uses advanced mathematical heuristics (skin-tone pixel ratios and Haar Cascade Face Detection) to locate explicit imagery and video frames, securely moving flagged files into a hidden, password-protectable Vault. No heavy neural network downloads, no cloud, no telemetry.
 
 ### ✨ Features
 

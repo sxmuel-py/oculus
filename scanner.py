@@ -16,7 +16,7 @@ def get_media_files(directory: Path) -> tuple[list[Path], list[Path]]:
     videos = []
     for root, _, files in os.walk(directory):
         # We don't want to scan our own vault or virtual environments
-        if ".nsfw_isolator" in root or "venv" in root or ".git" in root or "node_modules" in root:
+        if ".oculus" in root or "venv" in root or ".git" in root or "node_modules" in root:
             continue
             
         root_path = Path(root)

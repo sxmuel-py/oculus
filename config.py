@@ -2,7 +2,7 @@ import os
 from pathlib import Path
 
 # Paths
-APP_DIR = Path.home() / ".nsfw_isolator"
+APP_DIR = Path.home() / ".oculus"
 VAULT_DIR = APP_DIR / "vault"
 LOGS_DIR = APP_DIR / "logs"
 
