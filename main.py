@@ -51,20 +51,74 @@ def history():
         return
         
     table = Table(title="Vault History (Last 50 items)")
+    table.add_column("ID", style="yellow")
     table.add_column("Type", justify="center", style="cyan")
     table.add_column("Original Path", style="dim")
     table.add_column("Confidence", justify="right", style="green")
     table.add_column("Quarantined At", style="magenta")
     
     for row in rows:
+        file_id = row[0]
         file_type = "Video" if row[4] else "Image"
         # Truncate long paths for the table view
-        orig = row[1] if len(row[1]) < 60 else "..." + row[1][-57:]
+        orig = row[1] if len(row[1]) < 50 else "..." + row[1][-47:]
         conf = f"{row[2] * 100:.1f}%"
         date = row[3][:16].replace("T", " ")
-        table.add_row(file_type, orig, conf, date)
+        table.add_row(file_id[:8], file_type, orig, conf, date)
         
     console.print(table)
+    console.print("\n[dim]To restore a file: ./run.sh restore <id>[/dim]")
+
+@app.command()
+def restore(file_id: str = typer.Argument(..., help="The ID (or first 8 chars) of the file to restore")):
+    """Restore a file from the vault back to its original location."""
+    if not config.DB_FILE.exists():
+        console.print("[yellow]Vault database is empty.[/yellow]")
+        return
+        
+    conn = sqlite3.connect(str(config.DB_FILE))
+    cursor = conn.cursor()
+    # Support partial ID matching (like git hashes)
+    cursor.execute("SELECT id, original_path, vault_path FROM vault WHERE id LIKE ?", (f"{file_id}%",))
+    row = cursor.fetchone()
+    
+    if not row:
+        console.print(f"[red]Error: No quarantined file found matching ID '{file_id}'[/red]")
+        conn.close()
+        return
+        
+    full_id, original_path, vault_path = row
+    
+    v_path = Path(vault_path)
+    o_path = Path(original_path)
+    
+    if not v_path.exists():
+        console.print(f"[red]Error: The file no longer exists in the vault at {vault_path}[/red]")
+        # Optionally clean up the DB here
+        conn.close()
+        return
+        
+    try:
+        import shutil
+        import os
+        
+        # Ensure the destination directory still exists
+        o_path.parent.mkdir(parents=True, exist_ok=True)
+        
+        # Move it back
+        shutil.move(str(v_path), str(o_path))
+        
+        # Remove from database
+        cursor.execute("DELETE FROM vault WHERE id = ?", (full_id,))
+        conn.commit()
+        
+        console.print(f"[bold green]Successfully restored![/bold green]")
+        console.print(f"[dim]Moved back to: {original_path}[/dim]")
+        
+    except Exception as e:
+        console.print(f"[bold red]Failed to restore file: {e}[/bold red]")
+    finally:
+        conn.close()
 
 
 @app.command()

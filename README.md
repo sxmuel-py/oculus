@@ -66,13 +66,21 @@ Scan a folder and physically **move** explicit media into the Vault.
 
 ### 3. Check the Vault Database
 
-View the history of all files that have been quarantined, including their AI confidence scores and original locations.
+View the history of all files that have been quarantined, including their AI confidence scores and original locations. (This will also show you the file `ID`).
 
 ```bash
 ./run.sh history
 ```
 
-### 4. Locate Your Vault
+### 4. Restore a False Positive
+
+If a safe file was accidentally quarantined, you can instantly restore it back to its exact original location using the `ID` from the history command.
+
+```bash
+./run.sh restore <file_id>
+```
+
+### 5. Locate Your Vault
 
 Print the physical path to your quarantined files.
 
