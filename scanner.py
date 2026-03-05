@@ -31,10 +31,11 @@ def get_media_files(directory: Path) -> tuple[list[Path], list[Path]]:
                 
     return images, videos
 
-def process_images(image_paths: list[Path]):
+def process_images(image_paths: list[Path]) -> list:
     """Iterates over images, classifies them, and quarantines if needed."""
+    quarantined = []
     if not image_paths:
-        return
+        return quarantined
         
     with Progress() as progress:
         task = progress.add_task("[cyan]Scanning Images...", total=len(image_paths))
@@ -46,8 +47,10 @@ def process_images(image_paths: list[Path]):
                 console.print(f"[dim red]Error processing {file_path}: {result['error']}[/dim red]")
             elif result["is_nsfw"]:
                 quarantine_file(str(file_path), result["confidence"], is_video=False)
+                quarantined.append((str(file_path), result["confidence"], "Image"))
                 
             progress.advance(task)
+    return quarantined
 
 def process_video_frames(video_path: Path) -> dict:
     """
@@ -110,10 +113,11 @@ def process_video_frames(video_path: Path) -> dict:
     except Exception as e:
         return {"is_nsfw": False, "confidence": 0.0, "error": str(e)}
 
-def process_videos(video_paths: list[Path]):
+def process_videos(video_paths: list[Path]) -> list:
     """Iterates over videos, extracts frames, classifies them, and quarantines if needed."""
+    quarantined = []
     if not video_paths:
-        return
+        return quarantined
         
     with Progress() as progress:
         task = progress.add_task("[magenta]Scanning Videos...", total=len(video_paths))
@@ -125,8 +129,10 @@ def process_videos(video_paths: list[Path]):
                 console.print(f"[dim red]Error processing {file_path}: {result['error']}[/dim red]")
             elif result["is_nsfw"]:
                 quarantine_file(str(file_path), result["confidence"], is_video=True)
+                quarantined.append((str(file_path), result["confidence"], "Video"))
                 
             progress.advance(task)
+    return quarantined
 
 def scan_directory(directory: Path):
     """Main orchestration function to grab all files and process them."""
@@ -134,11 +140,31 @@ def scan_directory(directory: Path):
     images, videos = get_media_files(directory)
     
     console.print(f"\n[bold blue]Scan Target:[/bold blue] {directory}")
-    console.print(f"Found [bold cyan]{len(images)} Images[/bold cyan] and [bold magenta]{len(videos)} Videos[/bold magenta].")
+    console.print(f"Found [bold cyan]{len(images)} Images[/bold cyan] and [bold magenta]{len(videos)} Videos[/bold magenta].\n")
     
+    all_quarantined = []
     if images:
-        process_images(images)
+        all_quarantined.extend(process_images(images))
     if videos:
-        process_videos(videos)
+        all_quarantined.extend(process_videos(videos))
         
-    console.print("\n✨ [bold green]Scan Complete![/bold green] ✨")
+    console.print("\n✨ [bold green]Scan Complete![/bold green] ✨\n")
+    
+    from config import DRY_RUN
+    if all_quarantined:
+        from rich.table import Table
+        table = Table(title="[bold red]Explicit Media Found[/bold red]")
+        table.add_column("Type", justify="center", style="cyan")
+        table.add_column("File Path", style="dim")
+        table.add_column("Confidence", justify="right", style="green")
+        table.add_column("Action", style="magenta")
+        
+        action_text = "[yellow]Dry Run (Skipped)[/yellow]" if DRY_RUN else "[red]Quarantined[/red]"
+        
+        for path, conf, media_type in all_quarantined:
+            path_display = path if len(path) < 60 else "..." + path[-57:]
+            table.add_row(media_type, path_display, f"{conf*100:.1f}%", action_text)
+            
+        console.print(table)
+    else:
+        console.print("[dim green]No explicit media found in this directory.[/dim green]")

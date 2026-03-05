@@ -44,7 +44,6 @@ def quarantine_file(original_path: str, confidence: float, is_video: bool = Fals
     vault_dest = VAULT_DIR / safe_filename
     
     if DRY_RUN:
-        console.print(f"[dim yellow][DRY RUN] Would quarantine:[/dim yellow] {orig_path} (Confidence: {confidence:.2f})")
         return
         
     try:
@@ -63,8 +62,6 @@ def quarantine_file(original_path: str, confidence: float, is_video: bool = Fals
         
         conn.commit()
         conn.close()
-        
-        console.print(f"[bold red]Quarantined:[/bold red] {orig_path} -> Vault (Confidence: {confidence:.2f})")
         
     except Exception as e:
         console.print(f"[bold red]Failed to quarantine {orig_path}: {e}[/bold red]")
