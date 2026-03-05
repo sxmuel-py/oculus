@@ -132,7 +132,15 @@ This tool demonstrates an advanced understanding of Data Pipelines and pure Comp
 
   <br />
 
-### 🇳🇬 Direct Support (Naira)
+### �🇸 Direct Support (USA)
+
+**Bank:** `Wells Fargo`  
+**Account Number:** `40630299512258349`  
+**Routing Number:** `121000248`
+
+  <br />
+
+### �🇳🇬 Direct Support (Naira)
 
 For my local supporters:
 
