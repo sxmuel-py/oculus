@@ -124,16 +124,28 @@ This tool demonstrates an advanced understanding of Data Pipelines and pure Comp
 <div align="center">
   
   ### ☕ Buy Me A Coffee (Crypto)
-  **BTC:** `bc1q... (Add your BTC address here)`  
-  **ETH / ERC-20:** `0x... (Add your ETH address here)`  
-  **SOL:** `... (Add your Solana address here)`
+  If you love decentralization as much as I do:
+  
+  **BTC:** `16EshJ2J6kzpZafECRBmBUrfwm8D1ZWP6W`  
+  **ETH / ERC-20:** `0x5f0a200b60a06f841c2165ffd59ec07ec4ac8fc9`  
+  **SOL:** `8iHrRx8pcmXLCFAykm1KS3JTLroxUZ97DStjG3LjUUj8`
 
   <br />
 
 ### 🇳🇬 Direct Support (Naira)
 
-**Bank:** `(Insert Bank Name)`  
- **Account Number:** `(Insert Account Number)`  
- **Account Name:** `(Insert Your Name)`
+For my local supporters:
+
+**Bank:** `OPAY`  
+ **Account Number:** `9059785724`  
+ **Account Name:** `SAMUEL OLATIDOYE`
 
 </div>
+
+<br />
+
+### ✉️ Contact & Feedback
+
+For inquiries, collaborations, or feedback, feel free to reach out:
+
+**Email:** [ixsamuel19@gmail.com](mailto:ixsamuel19@gmail.com)
