@@ -1,28 +1,37 @@
 <div align="center">
-  # 👁️ Oculus
-  
-  **A privacy-first, offline Computer Vision tool that scans your PC for explicit images and videos and safely vaults them.**
+
+# 👁️ Oculus
+
+### _Zero-Download, Privacy-First Content Isolator_
 
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![OpenCV](https://img.shields.io/badge/OpenCV-4.x-brightgreen.svg)](https://opencv.org/)
+[![CLI: Typer](https://img.shields.io/badge/CLI-Typer-purple.svg)](https://typer.tiangolo.com/)
+
+**Oculus** is a pure computer-vision engine running entirely _locally_ on your CPU. It scans your PC for explicit images and videos, mathematically isolating explicit geometry, and securely moves flagged files into a hidden, password-protectable Vault. No heavy neural network downloads, no cloud APIs, no telemetry.
 
 </div>
 
 <br />
 
+---
+
 ## 🚀 Why This Exists?
 
-Need to clean up a shared computer, audit a hard drive, or protect family devices? Most "NSFW Scanners" require uploading files to a cloud server API, violating your privacy and costing money.
+Need to clean up a shared computer, audit a hard drive, or protect family devices? Most "NSFW Scanners" require uploading private files to a cloud server API, violating user privacy and costing money. Alternatively, they require downloading massive multi-gigabyte Neural Networks that crash legacy hardware.
 
-**Oculus** is a pure computer-vision engine running entirely _locally_ on your CPU. It uses advanced mathematical heuristics (skin-tone pixel ratios and Haar Cascade Face Detection) to locate explicit imagery and video frames, securely moving flagged files into a hidden, password-protectable Vault. No heavy neural network downloads, no cloud, no telemetry.
+**Oculus** solves this by abandoning traditional Machine Learning in favor of pure **Computer Vision Heuristics**. It calculates skin-tone pixel ratios and uses Haar Cascade Facial Detection to locate explicit motion media instantly, using zero external data.
 
-### ✨ Features
+<br />
 
-- 🔒 **100% Offline & Fast:** Uses pure `OpenCV` mathematics instead of downloading gigabytes of AI models. It runs instantly on any machine.
-- 🎞️ **Video Support:** It doesn't just scan images—it uses OpenCV to extract intelligent keyframes from videos to catch explicit motion media.
-- 🗄️ **Secure Isolation Engine:** Flagged files aren't just logged; they are physically moved to a safe `Vault` directory.
-- 🛟 **SQLite Rollback Database:** Keeps a persistent record of every file's original location so false-positives can be restored easily.
-- 🛡️ **Safe Dry-Run Mode:** Test the scanner safely without moving any files.
+## ✨ Core Features
+
+- 🔒 **100% Offline & Instant:** Uses pure `OpenCV` mathematics instead of downloading gigabytes of AI models. It runs instantly on any machine.
+- 🎞️ **Video Support:** It doesn't just scan images—it uses OpenCV to intelligently calculate FPS and mathematically extract keyframes from videos to catch explicit motion media without analyzing every frame.
+- 🗄️ **Secure Isolation Engine:** Flagged files aren't just logged; they are physically moved to a safe `~/.oculus/vault` directory.
+- 🛟 **SQLite Rollback Database:** Keeps a persistent record of every file's original location so false-positives can be restored automatically.
+- 🛡️ **Interactive CLI:** Built with `Typer` and `Rich` for a gorgeous terminal UI complete with progress bars, summary tables, and an interactive UI.
 
 <br />
 
@@ -46,17 +55,30 @@ pip install typer rich pillow opencv-python numpy
 
 ---
 
-## 💻 Usage
+## 💻 Usage & Commands
 
-### 1. Test a Directory (Dry Run)
+Oculus is designed with both an **Interactive UI** and strict **CLI arguments** for power-users.
 
-Scan a folder to see what _would_ be quarantined without actually moving any files.
+### 1. The Welcome Menu & Guide
+
+If you don't know where to start, simply run the script.
 
 ```bash
-./run.sh scan /path/to/folder
+./run.sh
+./run.sh guide
 ```
 
-### 2. Execute a Live Quarantine
+### 2. Interactive Scan (Dry Run)
+
+Scan a folder interactively to see what _would_ be quarantined without actually moving any files. This will present a beautiful UI prompting you for the directory.
+
+```bash
+./run.sh scan
+```
+
+_(Power User Shortcut: `./run.sh scan /path/to/folder`)_
+
+### 3. Execute a Live Quarantine
 
 Scan a folder and physically **move** explicit media into the Vault.
 
@@ -64,28 +86,20 @@ Scan a folder and physically **move** explicit media into the Vault.
 ./run.sh scan /path/to/folder --execute
 ```
 
-### 3. Check the Vault Database
+### 4. Check the Vault Database
 
-View the history of all files that have been quarantined, including their AI confidence scores and original locations. (This will also show you the file `ID`).
+View the history of all files that have been quarantined, including their AI confidence scores, original locations, and their unique restore `ID`.
 
 ```bash
 ./run.sh history
 ```
 
-### 4. Restore a False Positive
+### 5. Restore a False Positive
 
 If a safe file was accidentally quarantined, you can instantly restore it back to its exact original location using the `ID` from the history command.
 
 ```bash
 ./run.sh restore <file_id>
-```
-
-### 5. Locate Your Vault
-
-Print the physical path to your quarantined files.
-
-```bash
-./run.sh vault
 ```
 
 <br />
@@ -94,11 +108,12 @@ Print the physical path to your quarantined files.
 
 ## 🧠 Architecture Overview
 
-This tool demonstrates an advanced understanding of Data Pipelines and Computer Vision:
+This tool demonstrates an advanced understanding of Data Pipelines and pure Computer Vision:
 
 1. **The Scanner Pipeline:** Recursively traverses file trees separating image and video extensions.
-2. **The Heuristic Engine:** Converts images into the `YCrCb` color space to construct a binary mask of human skin tones. It computes the total skin area ratio against `Haar Cascade` facial detection areas. High skin presence with no face implies explicit geometry.
-3. **The Video Extractor:** Drops a video into `OpenCV`, calculates the FPS metadata, and extracts 1 frame every 3 seconds to optimize CV inference time without missing explicit scenes.
+2. **The Heuristic Engine:** Converts images into the `YCrCb` color space to construct a binary mask of human skin tones. It computes the total skin area ratio against `Haar Cascade` facial detection bounding boxes. High skin presence with no face implies explicit geometric ratios.
+3. **The Video Extractor:** Drops a video into `OpenCV`, calculates the FPS metadata, and extracts 1 frame every 3 seconds to optimize CV inference time without missing scenes.
+4. **The SQLite Vault:** Wraps `shutil` operations inside SQLite transactions to guarantee atomic file movement mapping.
 
 <br />
 
