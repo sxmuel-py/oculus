@@ -11,6 +11,11 @@
 
 **Oculus** is a pure computer-vision engine running entirely _locally_ on your CPU. It scans your PC for explicit images and videos, mathematically isolating explicit geometry, and securely moves flagged files into a hidden, password-protectable Vault. No heavy neural network downloads, no cloud APIs, no telemetry.
 
+<details>
+<summary>🔍 Search Keywords (SEO)</summary>
+NSFW Content Isolator, NSFW Scanner, Explicit Media Filter, Local NSFW AI, Offline Porn Blocker, Computer Vision NSFW Detect, OpenCV Skin Detection, Privacy-First Content Filter, Python NSFW Scanner, Scan Hard Drive for NSFW, Auto Quarantine NSFW Images Videos, Zero-Download NSFW Model.
+</details>
+
 </div>
 
 <br />
@@ -40,8 +45,8 @@ Need to clean up a shared computer, audit a hard drive, or protect family device
 ## 🛠️ Installation
 
 ```bash
-git clone https://github.com/sxmuel-py/nsfw-isolator.git
-cd nsfw-isolator
+git clone https://github.com/sxmuel-py/oculus.git
+cd oculus
 
 # Setup virtual environment
 python3 -m venv venv
