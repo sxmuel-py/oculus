@@ -21,9 +21,10 @@ def scan(
         from rich.prompt import Prompt
         console.print("\n[bold cyan]Interactive Scan Mode[/bold cyan]")
         console.print("This tool will recursively scan a folder for images and videos.")
-        directory = Prompt.ask("📁 [bold yellow]Enter the directory path to scan (e.g., /Users/sxmm/Downloads)[/bold yellow]")
+        example_path = Path.home() / "Downloads"
+        directory = Prompt.ask(f"📁 [bold yellow]Enter the directory path to scan (e.g., {example_path})[/bold yellow]")
         
-        if not directory:
+        if not directory or directory.strip().lower() in ['exit', 'quit']:
             console.print("[red]Operation cancelled.[/red]")
             return
             
@@ -90,7 +91,8 @@ def restore(file_id: str = typer.Argument(None, help="The ID (or first 8 chars) 
         from rich.prompt import Prompt
         console.print("")
         file_id = Prompt.ask("↩️  [bold yellow]Enter the ID of the file to restore[/bold yellow]")
-        if not file_id:
+        if not file_id or file_id.strip().lower() in ['exit', 'quit']:
+            console.print("[red]Operation cancelled.[/red]")
             return
     if not config.DB_FILE.exists():
         console.print("[yellow]Vault database is empty.[/yellow]")
